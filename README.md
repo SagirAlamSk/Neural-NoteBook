@@ -22,4 +22,4 @@ This is an educational sandbox. Some modules use transparent toy algorithms and 
 
 ## Technology
 
-HTML, CSS, and vanilla JavaScript.
+HTML, CSS, and JavaScript.
