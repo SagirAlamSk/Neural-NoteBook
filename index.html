@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F3F1E9">
+<title>Neural Notebook — Studio</title>
+<style>
+
+:root{
+  color-scheme:light;
+  --bg:#F3F1E9;--panel:#FBFAF5;--panel2:#EEECE3;
+  --text:#262A25;--muted:#73776D;--line:#D9D8CE;
+  --accent:#315B48;--accent2:#E4E9E0;--green:#315B48;
+  --amber:#92713C;--red:#985A52;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-synthesis:none;text-rendering:optimizeLegibility;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#191D1A;--panel:#222823;--panel2:#292F29;
+  --text:#E8E8DC;--muted:#A0A99B;--line:#394139;
+  --accent:#A5BEA4;--accent2:#303C32;--green:#A5BEA4;
+  --amber:#C4A875;--red:#D18D83;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-size:14px;line-height:1.58;transition:background-color .2s ease,color .2s ease}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.topbar{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,58px);border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:12px;font-weight:650;letter-spacing:-.25px}
+.brandmark{width:31px;height:31px;border:1px solid var(--accent);display:grid;place-items:center;color:var(--accent);font-family:Georgia,serif;font-size:20px}
+.brand small{display:block;font-size:9px;color:var(--muted);font-weight:550;letter-spacing:.13em;text-transform:uppercase;margin-top:1px}
+.top-actions{display:flex;align-items:center;gap:13px}
+.status{font-size:10px;color:var(--green);letter-spacing:.04em;border-left:1px solid var(--line);padding-left:13px}
+.iconbtn,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:3px;padding:8px 12px;transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+.btn.primary{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.btn:hover,.iconbtn:hover{border-color:var(--accent)}
+.btn:focus-visible,.iconbtn:focus-visible,.navbtn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:218px minmax(0,1fr);max-width:1500px;margin:auto;min-height:calc(100vh - 66px)}
+aside{border-right:1px solid var(--line);padding:27px 14px;background:var(--panel)}
+.navlabel{font-size:9px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);padding:0 10px;margin:14px 0 9px}
+.navbtn{width:100%;border:0;border-left:2px solid transparent;background:transparent;color:var(--muted);padding:9px 10px;text-align:left;display:flex;align-items:center;gap:11px;margin:2px 0;border-radius:0;font-size:12px}
+.navbtn span{width:17px;text-align:center;font-size:14px;color:var(--muted)}
+.navbtn.active{border-left-color:var(--accent);background:var(--panel2);color:var(--text);font-weight:650}
+.navbtn.active span{color:var(--accent)}
+.navbtn:hover{background:var(--panel2);color:var(--text)}
+.aside-note{margin:29px 7px 0;padding:13px 0 0;border-top:1px solid var(--line);font-size:10px;color:var(--muted);line-height:1.65}
+.aside-note b{color:var(--text);font-weight:650}
+main{padding:37px clamp(20px,4.2vw,62px) 60px;min-width:0;max-width:1260px;width:100%}
+.eyebrow{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.pagehead{display:flex;justify-content:space-between;gap:22px;align-items:flex-end;margin-bottom:27px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.pagehead h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(25px,3vw,34px);line-height:1.16;letter-spacing:-.65px;margin:7px 0 7px}
+.pagehead p{color:var(--muted);margin:0;max-width:670px;font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:3px;box-shadow:none;min-width:0}
+.panelhead{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panelhead h2{font-size:12px;margin:0;letter-spacing:.005em;font-weight:650}
+.panelbody{padding:17px}
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:15px}
+.stat{padding:15px 17px;border-top:2px solid var(--accent)}
+.stat .label{font-size:10px;color:var(--muted);letter-spacing:.04em}
+.stat strong{font-family:Georgia,serif;font-size:26px;font-weight:400;display:block;margin:5px 0 1px;letter-spacing:-.5px}
+.stat small{color:var(--muted);font-size:10px}
+.two{grid-template-columns:1.2fr .8fr}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stack{display:grid;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border:0}
+.stepnum{width:25px;height:25px;border:1px solid var(--line);color:var(--accent);display:grid;place-items:center;font-family:ui-monospace,monospace;font-size:10px;flex:none}
+.step p{margin:2px 0 0;color:var(--muted);font-size:11px}
+.barrow{display:grid;grid-template-columns:100px 1fr 55px;gap:10px;align-items:center;margin:13px 0;font-size:10px}
+.bar{height:6px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.muted{color:var(--muted)}
+.pill{font-size:9px;letter-spacing:.035em;padding:3px 7px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.field{display:grid;gap:6px;margin-bottom:13px}
+.field label{font-size:10px;font-weight:650;color:var(--muted);letter-spacing:.025em}
+textarea,input[type=text],select{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:2px;padding:10px 11px;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:125px;resize:vertical;line-height:1.55}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tokenlist{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.token{border:1px solid var(--line);background:var(--panel2);padding:6px 8px;border-radius:2px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;overflow-wrap:anywhere}
+.token b{display:block;color:var(--accent);font-size:9px;font-weight:600}
+.token.unknown{border-color:var(--amber)}
+.resultbox{padding:12px;border:1px solid var(--line);background:var(--panel2);border-radius:2px;margin-top:13px;overflow-wrap:anywhere}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:650;font-size:9px;text-transform:uppercase;letter-spacing:.08em}
+td:last-child,th:last-child{text-align:right}
+tr:last-child td{border-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.95em;color:var(--accent)}
+.score{font-variant-numeric:tabular-nums;color:var(--green);font-weight:700}
+.canvas{width:100%;height:260px;display:block;background:var(--panel2);border-radius:2px;border:1px solid var(--line)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:10px}
+.dot{display:inline-block;width:7px;height:7px;background:var(--accent);margin-right:5px}
+.dot.orange{background:var(--amber)}
+.range{width:100%;accent-color:var(--accent)}
+.hidden{display:none!important}
+.notice{padding:10px 12px;border-left:2px solid var(--accent);background:var(--panel2);color:var(--muted);font-size:10px;margin:13px 0;line-height:1.6}
+.footer{margin-top:32px;padding-top:13px;border-top:1px solid var(--line);color:var(--muted);font-size:9px;letter-spacing:.04em;text-align:left}
+.empty{padding:27px;text-align:center;color:var(--muted)}
+.chiprow{display:flex;gap:7px;flex-wrap:wrap}
+.chiprow button{font-size:10px}
+.heatcell{min-width:54px;text-align:center!important;font-variant-numeric:tabular-nums;border-radius:0}
+.heatwrap{min-width:520px}
+.kbd{font-family:ui-monospace,monospace;border:1px solid var(--line);padding:2px 5px;border-radius:2px;font-size:9px;color:var(--muted)}
+@media(max-width:900px){
+ .layout{grid-template-columns:1fr}
+ aside{border-right:0;border-bottom:1px solid var(--line);padding:7px 12px;display:flex;gap:4px;overflow-x:auto;position:sticky;top:66px;z-index:8}
+ .navlabel,.aside-note{display:none}
+ .navbtn{width:auto;white-space:nowrap;padding:8px 10px;flex:none}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .two{grid-template-columns:1fr}
+ main{max-width:none}
+}
+@media(max-width:560px){
+ .topbar{height:58px;padding:0 13px}
+ .brand small,.status{display:none}
+ .layout{min-height:calc(100vh - 58px)}
+ aside{top:58px}
+ main{padding:24px 13px 38px}
+ .pagehead{align-items:flex-start;flex-direction:column;gap:13px}
+ .pagehead h1{font-size:26px}
+ .stats{gap:8px}
+ .stat{padding:11px}
+ .stat strong{font-size:22px}
+ .three{grid-template-columns:1fr}
+ .panelbody{padding:13px}
+ .panelhead{padding:12px 13px}
+ .row>.range{flex:1 1 100%;max-width:none!important}
+ .heatwrap{min-width:460px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+</style></head>
+<body><div class="app" id="app"><header class="topbar"><div class="brand"><div class="brandmark">λ</div><div>Pipeline Explorer<small>LLM concepts studio</small></div></div><div class="top-actions"><span class="status">● Interactive demo</span><button class="iconbtn" id="themeBtn" aria-label="Toggle light and dark theme" aria-pressed="false">☾ Dark mode</button></div></header>
+<div class="layout"><aside><div class="navlabel">Workspace</div><button class="navbtn active" data-page="overview"><span>⌂</span>Overview</button><button class="navbtn" data-page="tokenizer"><span>⌗</span>Tokenizer lab</button><button class="navbtn" data-page="bpe"><span>≋</span>BPE trainer</button><button class="navbtn" data-page="embeddings"><span>◈</span>Embedding studio</button><button class="navbtn" data-page="attention"><span>▦</span>Attention lab</button><button class="navbtn" data-page="similarity"><span>⌁</span>Similarity explorer</button><button class="navbtn" data-page="pipeline"><span>⇢</span>Pipeline map</button><div class="navlabel">Reference</div><button class="navbtn" data-page="glossary"><span>▤</span>Concept glossary</button><div class="aside-note"><b>Learning mode</b><br>Explore each stage of a language-model pipeline with small, transparent experiments. No API key required.</div></aside>
+<main>
+<section id="page-overview" class="page"><div class="pagehead"><div><div class="eyebrow">Workspace / Overview</div><h1>Understand the language model pipeline.</h1><p>A hands-on lab for exploring tokenization, vector representations and semantic similarity.</p></div><button class="btn primary" data-go="tokenizer">Open tokenizer lab →</button></div>
+<div class="grid stats"><div class="panel stat"><div class="label">Pipeline stages</div><strong>5</strong><small>From text to generated output</small></div><div class="panel stat"><div class="label">Demo vocabulary</div><strong id="statVocab">0</strong><small>Unique tokens in sample corpus</small></div><div class="panel stat"><div class="label">Vector dimensions</div><strong>64</strong><small>Illustrative hashed vectors</small></div><div class="panel stat"><div class="label">Experiments</div><strong>4</strong><small>Interactive learning modules</small></div></div>
+<div class="grid two"><div class="panel"><div class="panelhead"><h2>How the pipeline works</h2><span class="pill">Conceptual map</span></div><div class="panelbody"><div class="step"><div class="stepnum">01</div><div><b>Input text</b><p>A sentence or prompt enters the model.</p></div></div><div class="step"><div class="stepnum">02</div><div><b>Tokenization</b><p>Text is split into tokens and mapped to integer IDs.</p></div></div><div class="step"><div class="stepnum">03</div><div><b>Embeddings</b><p>Token IDs are represented as numerical vectors.</p></div></div><div class="step"><div class="stepnum">04</div><div><b>Transformer</b><p>Attention and neural network layers contextualize representations.</p></div></div><div class="step"><div class="stepnum">05</div><div><b>Output</b><p>The model produces next-token scores and generates text.</p></div></div></div></div>
+<div class="panel"><div class="panelhead"><h2>Explore a concept</h2><span class="pill">Quick launch</span></div><div class="panelbody stack"><button class="btn" data-go="tokenizer" style="text-align:left">⌗ &nbsp; Tokenizer lab <span class="muted">— inspect token IDs</span></button><button class="btn" data-go="embeddings" style="text-align:left">◈ &nbsp; Embedding studio <span class="muted">— inspect vectors</span></button><button class="btn" data-go="similarity" style="text-align:left">⌁ &nbsp; Similarity explorer <span class="muted">— compare sentences</span></button><div class="notice">This educational build uses transparent toy algorithms for local experimentation. It does not claim to reproduce a production LLM's tokenizer or embeddings.</div></div></div></div>
+</section>
+<section id="page-tokenizer" class="page hidden"><div class="pagehead"><div><div class="eyebrow">Workspace / Tokenizer lab</div><h1>Tokenizer laboratory</h1><p>See how text becomes tokens, vocabulary entries and integer IDs.</p></div><span class="pill">Toy whitespace tokenizer</span></div><div class="grid two"><div class="panel"><div class="panelhead"><h2>Input text</h2><span class="pill">Editable</span></div><div class="panelbody"><div class="field"><label for="tokenInput">Enter a sentence or paragraph</label><textarea id="tokenInput">Large language models learn patterns from text. Tokens become numbers, and numbers become vectors.</textarea></div><div class="row"><button class="btn primary" id="tokenizeBtn">Tokenize text</button><button class="btn" id="sampleBtn">Load another sample</button></div><div id="tokenOutput" class="resultbox"><span class="muted">Press Tokenize text to inspect the tokens.</span></div></div></div><div class="panel"><div class="panelhead"><h2>Vocabulary</h2><span class="pill" id="vocabCount">0 entries</span></div><div class="panelbody"><div class="field"><label>Sort vocabulary</label><select id="vocabSort"><option value="frequency">Most frequent</option><option value="alpha">Alphabetical</option><option value="id">Token ID</option></select></div><div class="tablewrap"><table><thead><tr><th>ID</th><th>Token</th><th>Count</th></tr></thead><tbody id="vocabBody"><tr><td colspan="3" class="muted">Tokenize text to build vocabulary.</td></tr></tbody></table></div></div></div></div></section>
+<section id="page-bpe" class="page hidden"><div class="pagehead"><div><div class="eyebrow">Workspace / BPE trainer</div><h1>Byte Pair Encoding trainer</h1><p>Train a tiny subword vocabulary from a corpus, then encode unseen text using the learned merge rules.</p></div><span class="pill">Real merge procedure · toy corpus</span></div><div class="grid two"><div class="panel"><div class="panelhead"><h2>Training corpus</h2><span class="pill">Editable</span></div><div class="panelbody"><div class="field"><label for="bpeCorpus">One or more sentences</label><textarea id="bpeCorpus">low lower newest widest
+low low lower
+newest wider</textarea></div><div class="field"><label for="bpeSteps">Number of merge operations: <b id="bpeStepLabel">12</b></label><input class="range" id="bpeSteps" type="range" min="1" max="30" value="12"></div><button class="btn primary" id="trainBpe">Train BPE merges</button><div id="bpeSummary" class="resultbox">Train the tokenizer to see its learned merge rules.</div></div></div><div class="panel"><div class="panelhead"><h2>Learned merge rules</h2><span class="pill" id="mergeCount">0 merges</span></div><div class="panelbody"><div class="tablewrap"><table><thead><tr><th>#</th><th>Pair merged</th><th>Frequency</th></tr></thead><tbody id="mergeBody"><tr><td colspan="3" class="muted">No merges trained yet.</td></tr></tbody></table></div></div></div></div><div class="panel" style="margin-top:16px"><div class="panelhead"><h2>Encode new text</h2><span class="pill">Uses learned merges</span></div><div class="panelbody"><div class="field"><label for="bpeInput">Text to encode</label><textarea id="bpeInput">lower newest lowest</textarea></div><button class="btn primary" id="encodeBpe">Encode with BPE</button><div id="bpeOutput" class="resultbox">Train a vocabulary first, then encode.</div></div></div><div class="notice">This is a transparent, word-level teaching implementation of the BPE merge algorithm. It uses character symbols and an end-of-word marker; production tokenizers often operate on byte-level pre-tokenized text and include normalization rules.</div></section>
+<section id="page-embeddings" class="page hidden"><div class="pagehead"><div><div class="eyebrow">Workspace / Embedding studio</div><h1>Embedding studio</h1><p>Turn text into a small illustrative vector and inspect its numerical structure.</p></div><span class="pill">64-dimensional demo</span></div><div class="grid two"><div class="panel"><div class="panelhead"><h2>Sentence to vector</h2></div><div class="panelbody"><div class="field"><label for="embedInput">Sentence</label><textarea id="embedInput">A language model learns useful representations.</textarea></div><div class="row"><button class="btn primary" id="embedBtn">Generate vector</button><button class="btn" id="embedSample">Use sample</button></div><div class="resultbox"><div class="row" style="justify-content:space-between"><b>Vector summary</b><span class="pill" id="vectorNorm">Not generated</span></div><div id="vectorPreview" class="muted" style="font-family:ui-monospace,monospace;font-size:11px;margin-top:9px;overflow-wrap:anywhere">Your vector values will appear here.</div></div></div></div><div class="panel"><div class="panelhead"><h2>Vector dimensions</h2><span class="pill">First 32 values</span></div><div class="panelbody"><canvas id="vectorChart" class="canvas" width="700" height="260"></canvas><div class="legend"><span><i class="dot"></i>Magnitude per bucket</span><span class="muted">Hash-based trigram counts, L2 normalized</span></div></div></div></div><div class="notice">This is a spelling-based hashed vector, not a trained semantic embedding. Similar spellings may produce related features; meaning is not learned.</div></section>
+<section id="page-similarity" class="page hidden"><div class="pagehead"><div><div class="eyebrow">Workspace / Similarity explorer</div><h1>Compare sentence similarity</h1><p>Compare vectors using cosine similarity and explore how small text changes affect the score.</p></div><span class="pill">Cosine similarity</span></div><div class="panel"><div class="panelhead"><h2>Sentence comparison</h2><span class="pill">Live calculation</span></div><div class="panelbody"><div class="grid two"><div class="field"><label for="sentenceA">Sentence A</label><textarea id="sentenceA">The cat is sitting on the mat.</textarea></div><div class="field"><label for="sentenceB">Sentence B</label><textarea id="sentenceB">A cat rests on a mat.</textarea></div></div><div class="row"><button class="btn primary" id="compareBtn">Compare sentences</button><button class="btn" id="swapBtn">Swap inputs</button><button class="btn" id="similarSample">Load similar example</button><button class="btn" id="differentSample">Load different example</button></div><div id="similarityResult" class="resultbox"><span class="muted">Run a comparison to see the cosine score.</span></div></div></div><div class="grid two" style="margin-top:16px"><div class="panel"><div class="panelhead"><h2>How to interpret the score</h2></div><div class="panelbody"><div class="barrow"><span>Near +1</span><div class="bar"><i style="width:100%"></i></div><b>Similar</b></div><div class="barrow"><span>Near 0</span><div class="bar"><i style="width:50%"></i></div><b>Unrelated</b></div><div class="barrow"><span>Near −1</span><div class="bar"><i style="width:4%"></i></div><b>Opposed</b></div><p class="muted" style="font-size:11px">With this simple spelling-based representation, scores measure feature overlap, not true semantic equivalence.</p></div></div><div class="panel"><div class="panelhead"><h2>Top matching tokens</h2></div><div class="panelbody" id="overlapTokens"><span class="muted">Token overlap will appear after comparison.</span></div></div></div></section>
+<section id="page-attention" class="page hidden"><div class="pagehead"><div><div class="eyebrow">Workspace / Attention lab</div><h1>Self-attention visualizer</h1><p>Inspect how each token can assign attention weight to earlier tokens in a sequence.</p></div><span class="pill">Causal attention · one head</span></div><div class="panel"><div class="panelhead"><h2>Input sequence</h2><span class="pill">Editable</span></div><div class="panelbody"><div class="field"><label for="attentionInput">Enter a short sentence (up to 12 tokens)</label><textarea id="attentionInput" style="min-height:85px">The model learns from useful data</textarea></div><div class="row"><button class="btn primary" id="runAttention">Calculate attention</button><button class="btn" id="attentionSample">Load example</button><label class="muted" style="font-size:11px">Temperature <b id="attTempLabel">1.0</b></label><input id="attTemp" class="range" style="max-width:180px" type="range" min="0.3" max="2.5" step="0.1" value="1"></div><div id="attentionTokens" class="tokenlist"></div></div></div><div class="panel" style="margin-top:16px"><div class="panelhead"><h2>Attention weight matrix</h2><span class="pill">Rows = query · columns = key</span></div><div class="panelbody"><div id="attentionMatrix" class="tablewrap"><div class="empty">Run the attention calculation to render the heatmap.</div></div><div class="legend"><span><i class="dot"></i>Higher attention weight</span><span class="muted">Future tokens are masked in causal attention.</span></div></div></div><div class="notice">Educational simulation: query/key scores are generated from deterministic character features, not learned neural-network weights. The softmax and causal masking steps are real; the learned representation is not.</div></section>
+<section id="page-pipeline" class="page hidden"><div class="pagehead"><div><div class="eyebrow">Reference / Pipeline map</div><h1>Inside a language model</h1><p>A simplified conceptual view of the path from prompt to generated response.</p></div></div><div class="panel"><div class="panelbody"><div class="step"><div class="stepnum">1</div><div><b>Prompt and preprocessing</b><p>Text may be normalized or formatted with special control tokens.</p></div></div><div class="step"><div class="stepnum">2</div><div><b>Tokenizer</b><p>A learned tokenizer maps text chunks to vocabulary IDs. Production tokenizers may use BPE, WordPiece, or Unigram variants.</p></div></div><div class="step"><div class="stepnum">3</div><div><b>Token embeddings + position information</b><p>Each token ID is mapped to a learned vector; positional information helps represent sequence order.</p></div></div><div class="step"><div class="stepnum">4</div><div><b>Transformer blocks</b><p>Self-attention mixes contextual information, while feed-forward layers transform representations. Residual connections and normalization support training and inference.</p></div></div><div class="step"><div class="stepnum">5</div><div><b>Output projection</b><p>The final hidden representation is converted into vocabulary logits and probabilities for the next token.</p></div></div><div class="step"><div class="stepnum">6</div><div><b>Decoding loop</b><p>A decoding strategy selects a token; it is appended to the context and the process repeats until a stopping condition.</p></div></div></div></div><div class="notice">This diagram is conceptual. Actual architectures differ in model family, training setup, caching and decoding implementation.</div></section>
+<section id="page-glossary" class="page hidden"><div class="pagehead"><div><div class="eyebrow">Reference / Glossary</div><h1>Concept glossary</h1><p>Short explanations of the building blocks behind modern language models.</p></div></div><div class="grid three" id="glossaryGrid"></div></section>
+<div class="footer">Neural Notebook · Educational sandbox · No API key or account required</div>
+</main></div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const samples=['Large language models learn patterns from text. Tokens become numbers, and numbers become vectors.','Attention helps a transformer use context from earlier tokens.','Quantitative researchers study returns, volatility and probability.'];
+let lastTokens=[],lastVector=null;
+function showPage(name){$$('.page').forEach(p=>p.classList.add('hidden'));$('#page-'+name).classList.remove('hidden');$$('.navbtn').forEach(b=>{const active=b.dataset.page===name;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'smooth'});}
+$$('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));$$('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
+function applyTheme(theme){
+  const dark=theme==='dark';
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  $('#themeBtn').textContent=dark?'☼ Light theme':'◐ Dark theme';
+  $('#themeBtn').setAttribute('aria-pressed',String(dark));
+  try{localStorage.setItem('lpe-theme',dark?'dark':'light')}catch(_){}
+  if(lastVector) drawVector(lastVector);
+}
+$('#themeBtn').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+try{if(localStorage.getItem('lpe-theme')==='dark')applyTheme('dark')}catch(_){}
+function cleanTokens(s){return s.toLowerCase().match(/[a-z0-9]+(?:['’][a-z]+)?|[^\s\w]/g)||[]}
+function tokenize(){const raw=cleanTokens($('#tokenInput').value);lastTokens=raw;const freq=new Map();raw.forEach(t=>freq.set(t,(freq.get(t)||0)+1));const vocab=[...freq.keys()].map((token,id)=>({token,id,count:freq.get(token)}));$('#vocabCount').textContent=vocab.length+' entries';$('#statVocab').textContent=vocab.length;const sort=$('#vocabSort').value;const sorted=[...vocab].sort(sort==='alpha'?(a,b)=>a.token.localeCompare(b.token):sort==='id'?(a,b)=>a.id-b.id:(a,b)=>b.count-a.count);$('#vocabBody').innerHTML=sorted.map(v=>`<tr><td>${v.id}</td><td><code>${escapeHTML(v.token)}</code></td><td>${v.count}</td></tr>`).join('')||'<tr><td colspan="3">No tokens found.</td></tr>';$('#tokenOutput').innerHTML=`<b>${raw.length} tokens</b> <span class="muted">· ${vocab.length} unique · IDs assigned by first appearance</span><div class="tokenlist">${raw.map(t=>`<span class="token">${escapeHTML(t)}<b>ID ${vocab.find(v=>v.token===t).id}</b></span>`).join('')}</div>`}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('#tokenizeBtn').addEventListener('click',tokenize);$('#sampleBtn').addEventListener('click',()=>{$('#tokenInput').value=samples[Math.floor(Math.random()*samples.length)];tokenize()});$('#vocabSort').addEventListener('change',()=>{if(lastTokens.length)tokenize()});
+function vectorize(sentence){const v=Array(64).fill(0),s=sentence.toLowerCase();if(s.length<3){for(let i=0;i<s.length;i++)v[s.charCodeAt(i)%64]++}else{for(let i=0;i<=s.length-3;i++){const tri=s.slice(i,i+3);let h=0;for(let j=0;j<tri.length;j++)h=(h*31+tri.charCodeAt(j))%64;v[h]++}}const norm=Math.sqrt(v.reduce((a,x)=>a+x*x,0));return norm?v.map(x=>x/norm):v}
+function drawVector(v){const c=$('#vectorChart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);const styles=getComputedStyle(document.documentElement),muted=styles.getPropertyValue('--muted').trim(),line=styles.getPropertyValue('--line').trim(),accent=styles.getPropertyValue('--accent').trim();ctx.strokeStyle=line;ctx.lineWidth=1;for(let i=0;i<4;i++){let y=20+i*(h-45)/3;ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-10,y);ctx.stroke()}const vals=v.slice(0,32),max=Math.max(.01,...vals);const bw=(w-55)/vals.length;vals.forEach((x,i)=>{const bh=x/max*(h-55);ctx.fillStyle=accent;ctx.fillRect(38+i*bw,h-25-bh,Math.max(2,bw-4),bh)});ctx.fillStyle=muted;ctx.font='11px system-ui';ctx.fillText('0',12,h-20);ctx.fillText('Dimension bucket →',w-135,h-7)}
+function generateVector(){const s=$('#embedInput').value.trim();if(!s){$('#vectorPreview').textContent='Enter a sentence first.';return}lastVector=vectorize(s);const norm=Math.sqrt(lastVector.reduce((a,x)=>a+x*x,0));$('#vectorNorm').textContent='L2 norm '+norm.toFixed(3);$('#vectorPreview').textContent='['+lastVector.slice(0,16).map(x=>x.toFixed(3)).join(', ')+', …]';drawVector(lastVector)}
+$('#embedBtn').addEventListener('click',generateVector);$('#embedSample').addEventListener('click',()=>{$('#embedInput').value=samples[1];generateVector()});
+function cosine(a,b){let dot=0,aa=0,bb=0;for(let i=0;i<a.length;i++){dot+=a[i]*b[i];aa+=a[i]*a[i];bb+=b[i]*b[i]}return aa&&bb?dot/(Math.sqrt(aa)*Math.sqrt(bb)):0}
+function compare(){const a=$('#sentenceA').value.trim(),b=$('#sentenceB').value.trim();if(!a||!b){$('#similarityResult').textContent='Enter both sentences to compare.';return}const va=vectorize(a),vb=vectorize(b),score=cosine(va,vb),ta=cleanTokens(a),tb=cleanTokens(b),common=[...new Set(ta.filter(t=>tb.includes(t)))];$('#similarityResult').innerHTML=`<div class="row" style="justify-content:space-between"><div><span class="muted">Cosine similarity</span><div style="font-size:32px;font-weight:750;letter-spacing:-1px">${score.toFixed(4)}</div></div><span class="pill">${score>.75?'High feature overlap':score>.35?'Moderate feature overlap':'Low feature overlap'}</span></div><div class="bar" style="height:9px;margin-top:12px"><i style="width:${Math.max(0,Math.min(100,(score+1)*50))}%"></i></div><p class="muted" style="font-size:11px;margin:9px 0 0">Score is based on hashed character-trigram features, not a trained semantic model.</p>`;$('#overlapTokens').innerHTML=common.length?`<div class="chiprow">${common.map(t=>`<span class="token">${escapeHTML(t)}</span>`).join('')}</div>`:'<span class="muted">No exact token overlap found.</span>'}
+$('#compareBtn').addEventListener('click',compare);$('#swapBtn').addEventListener('click',()=>{const x=$('#sentenceA').value;$('#sentenceA').value=$('#sentenceB').value;$('#sentenceB').value=x;compare()});$('#similarSample').addEventListener('click',()=>{$('#sentenceA').value='The market price increased today.';$('#sentenceB').value='The market price increased today!';compare()});$('#differentSample').addEventListener('click',()=>{$('#sentenceA').value='The market price increased today.';$('#sentenceB').value='A small bird is flying over the lake.';compare()});
+// --- Byte Pair Encoding teaching implementation ---
+let bpeMerges=[];
+function wordSymbols(word){return [...word].concat(['</w>'])}
+function pairKey(a,b){return a+'\u0001'+b}
+function trainBPE(){
+ const words=($('#bpeCorpus').value.toLowerCase().match(/[a-z0-9]+/g)||[]);let seqs=words.map(wordSymbols),merges=[];const limit=Number($('#bpeSteps').value);
+ for(let step=0;step<limit;step++){
+  const counts=new Map();seqs.forEach(seq=>{for(let i=0;i<seq.length-1;i++){const k=pairKey(seq[i],seq[i+1]);counts.set(k,(counts.get(k)||0)+1)}});
+  if(!counts.size)break;let best=null,bestCount=1;for(const [k,n] of counts){if(n>bestCount){best=k;bestCount=n}}
+  if(!best)break;const [a,b]=best.split('\u0001'),merged=a+b;merges.push({a,b,merged,count:bestCount});
+  seqs=seqs.map(seq=>{const out=[];for(let i=0;i<seq.length;i++){if(i<seq.length-1&&seq[i]===a&&seq[i+1]===b){out.push(merged);i++}else out.push(seq[i])}return out});
+ }
+ bpeMerges=merges;$('#mergeCount').textContent=merges.length+' merges';$('#mergeBody').innerHTML=merges.map((m,i)=>`<tr><td>${i+1}</td><td><code>${escapeHTML(m.a)} + ${escapeHTML(m.b)} → ${escapeHTML(m.merged)}</code></td><td>${m.count}</td></tr>`).join('')||'<tr><td colspan="3">No repeated pairs found. Add more training text.</td></tr>';
+ const vocab=new Set(seqs.flat());$('#bpeSummary').innerHTML=`<b>${words.length} training words</b><p class="muted" style="margin:5px 0 0">Learned ${merges.length} merges and produced ${vocab.size} final subword symbols across the training corpus.</p>`;encodeBPE();
+}
+function encodeBPE(){if(!bpeMerges.length){$('#bpeOutput').textContent='Train BPE merges first.';return}const words=$('#bpeInput').value.toLowerCase().match(/[a-z0-9]+|[^\s\w]/g)||[];const encoded=words.map(w=>{if(!/^[a-z0-9]+$/.test(w))return [w];let seq=wordSymbols(w);for(const m of bpeMerges){const out=[];for(let i=0;i<seq.length;i++){if(i<seq.length-1&&seq[i]===m.a&&seq[i+1]===m.b){out.push(m.merged);i++}else out.push(seq[i])}seq=out}return seq.map(x=>x.replace('</w>','▁'))});$('#bpeOutput').innerHTML=`<b>${encoded.flat().length} subword tokens</b><div class="tokenlist">${encoded.flat().map(t=>`<span class="token">${escapeHTML(t)}</span>`).join('')}</div><p class="muted" style="font-size:11px;margin-bottom:0">▁ marks the end of a word in this demo.</p>`}
+$('#bpeSteps').addEventListener('input',()=>$('#bpeStepLabel').textContent=$('#bpeSteps').value);$('#trainBpe').addEventListener('click',trainBPE);$('#encodeBpe').addEventListener('click',encodeBPE);
+// --- Causal self-attention math visualizer ---
+function stableFeatures(token,dim=12){const v=Array(dim).fill(0);for(let i=0;i<token.length;i++){const c=token.charCodeAt(i);for(let j=0;j<dim;j++)v[j]+=Math.sin((c+1)*(j+1)*0.173+i*0.71)}return v}
+function softmax(xs,temp){const mx=Math.max(...xs),ex=xs.map(x=>Math.exp((x-mx)/temp)),sum=ex.reduce((a,b)=>a+b,0);return ex.map(x=>x/sum)}
+function runAttention(){const toks=cleanTokens($('#attentionInput').value).slice(0,12);if(!toks.length){$('#attentionMatrix').innerHTML='<div class="empty">Enter some text first.</div>';return}const temp=Number($('#attTemp').value);$('#attTempLabel').textContent=temp.toFixed(1);$('#attentionTokens').innerHTML=toks.map((t,i)=>`<span class="token"><b>t${i}</b>${escapeHTML(t)}</span>`).join('');const q=toks.map((t,i)=>stableFeatures(t+'q'+i)),k=toks.map((t,i)=>stableFeatures(t+'k'+i));const weights=q.map((qi,i)=>{const scores=k.map((ki,j)=>j>i?-1e9:qi.reduce((sum,x,d)=>sum+x*ki[d],0)/Math.sqrt(qi.length));return softmax(scores,temp)});let html='<table class="heatwrap"><thead><tr><th>Query ↓ / Key →</th>'+toks.map((t,i)=>`<th>${escapeHTML(t)}</th>`).join('')+'</tr></thead><tbody>';weights.forEach((row,i)=>{html+=`<tr><th>${escapeHTML(toks[i])}</th>`+row.map((w,j)=>{if(j>i)return '<td class="heatcell muted">—</td>';const alpha=.08+.82*w;return `<td class="heatcell" style="background:color-mix(in srgb,var(--accent) ${Math.round(alpha*100)}%,var(--panel2));color:var(--text)" title="${(w*100).toFixed(1)}%">${(w*100).toFixed(1)}%</td>`}).join('')+'</tr>'});html+='</tbody></table>';$('#attentionMatrix').innerHTML=html}
+$('#runAttention').addEventListener('click',runAttention);$('#attentionSample').addEventListener('click',()=>{$('#attentionInput').value='The model learns from useful data';runAttention()});$('#attTemp').addEventListener('input',()=>{ $('#attTempLabel').textContent=Number($('#attTemp').value).toFixed(1);runAttention()});
+const glossary=[['Token','A unit produced by a tokenizer. It may be a word, part of a word, punctuation or a special symbol.'],['Vocabulary','The set of token entries a tokenizer knows, usually mapped to integer IDs.'],['Embedding','A learned dense vector representation used by a neural network.'],['Context window','The amount of token context a model can process in one sequence.'],['Self-attention','A mechanism that lets each token representation use information from other positions.'],['Logits','Raw model scores over the vocabulary before conversion to probabilities.'],['Cosine similarity','A measure of the angle between two vectors, often used to compare representations.'],['PCA','A linear dimensionality-reduction method that projects data onto directions of high variance.'],['Temperature','A decoding parameter that changes how sharply next-token probabilities are distributed.'],['Byte Pair Encoding (BPE)','A subword tokenizer that repeatedly merges the most frequent adjacent symbol pair.'],['Causal mask','A mask that prevents a token from attending to future positions during autoregressive generation.'],['Attention weights','Softmax-normalized scores that describe how strongly a query position uses each allowed key position.']];$('#glossaryGrid').innerHTML=glossary.map((g,i)=>`<div class="panel"><div class="panelbody"><div class="eyebrow">Concept ${String(i+1).padStart(2,'0')}</div><h3 style="margin:7px 0">${g[0]}</h3><p class="muted" style="font-size:12px;margin:0">${g[1]}</p></div></div>`).join('');
+tokenize();generateVector();compare();trainBPE();runAttention();
+</script></body></html>
